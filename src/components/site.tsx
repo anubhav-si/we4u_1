@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Footprints, ShoppingBag, Users, CalendarDays, Coffee, HeartHandshake, ShieldCheck, MapPin, MessageCircle, Route as RouteIcon } from "lucide-react";
+import { ArrowUpRight, Footprints, ShoppingBag, Users, CalendarDays, Coffee, HeartHandshake, ShieldCheck, Route as RouteIcon } from "lucide-react";
 import { Navigation, Brand } from "./navigation";
 import { BookingForm } from "./booking-form";
+import { ContactOptions } from "./contact-options";
+import { contactCopy } from "@/i18n/contact";
 import { dictionary } from "@/i18n";
-import { href, routes, type Language, type Route } from "@/lib/routes";
+import { href, type Language, type Route } from "@/lib/routes";
 import { services, steps, faqs } from "@/lib/content";
 import { business } from "@/lib/config";
 
@@ -53,7 +55,7 @@ function ServicePanels({ lang, full = false }: { lang: Language; full?: boolean 
     <div className="service-list">{services.map((s,i) => {
       const Icon = icons[i];
       return <article key={s} className={"service-panel "+colors[i]}>
-        <div><p className="panel-index">0{i+1} <span> / we4u</span></p><Icon className="panel-icon" size={35} strokeWidth={1.6}/>
+        <div><p className="panel-index">0{i+1} <span> / {business.name}</span></p><Icon className="panel-icon" size={35} strokeWidth={1.6}/>
           <h3>{d["service."+s+".title"]}</h3><p>{d["service."+s+".desc"]}</p>
         </div>
         <div className="panel-detail"><h4>{d["service.included"]}</h4><p>{d["service."+s+".include"]}</p>
@@ -103,29 +105,28 @@ function Boundaries({ lang }: { lang: Language }) {
 }
 function CTA({ lang }: { lang: Language }) {
   const d = dictionary[lang];
-  return <section className="wrap cta-wrap"><div className="cta"><Label>we4u</Label><h2>{d["section.cta"]}</h2><p>{d["section.cta.desc"]}</p><Action lang={lang} route="book-assistance">{d["page.book-assistance"]}</Action></div></section>;
+  return <section className="wrap cta-wrap"><div className="cta"><Label>{business.name}</Label><h2>{d["section.cta"]}</h2><p>{d["section.cta.desc"]}</p><Action lang={lang} route="book-assistance">{d["page.book-assistance"]}</Action></div></section>;
 }
 function Footer({ lang }: { lang: Language }) {
   const d = dictionary[lang];
   return <footer className="footer"><div className="wrap">
-    <div className="footer-grid"><div><Brand lang={lang}/><p>{d["brandline"]}</p></div>
+    <div className="footer-grid"><div><Brand lang={lang}/><p>{d["brandline"]}</p><div className="footer-contacts"><a href={business.phoneUrl}>{business.phone}</a><a href={business.emailUrl}>{business.email}</a><a href={business.whatsappUrl} target="_blank" rel="noreferrer">{d["contact.whatsapp"]} · {business.whatsapp}</a></div></div>
       <div><h3>{d["footer.links"]}</h3>{(["about","services","how-it-works","service-areas","book-assistance"] as Route[]).map(r => <Link key={r} href={href(lang,r)}>{d["page."+r]}</Link>)}</div>
       <div><h3>{d["footer.info"]}</h3>{(["contact","faq","privacy-policy","terms-and-conditions","cancellation-policy"] as Route[]).map(r => <Link key={r} href={href(lang,r)}>{d["page."+r]}</Link>)}</div>
-    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} we4u · {d["footer.rights"]}</span>
+    </div><div className="footer-bottom"><span>© {new Date().getFullYear()} {business.name} · {d["footer.rights"]}</span>
     <a href="https://www.pexels.com/photo/portrait-of-elderly-couple-in-traditional-clothing-19811308/" target="_blank" rel="noreferrer">{d["footer.credit"]} · Pexels</a></div>
   </div></footer>;
 }
 function PageIntro({ lang, route }: Props) {
   const d = dictionary[lang];
-  return <div className="page-intro wrap"><Label>we4u</Label><h1>{d["page."+route]}</h1></div>;
+  return <div className="page-intro wrap"><Label>{business.name}</Label><h1>{d["page."+route]}</h1></div>;
 }
 function Contact({ lang }: { lang: Language }) {
-  const d = dictionary[lang];
-  return <section className="wrap section"><div className="values-grid">
-    <article className="value-card"><MessageCircle size={26}/><h3>{d["contact.whatsapp"]}</h3>{business.whatsapp ? <a href={"https://wa.me/"+business.whatsapp.replace(/\D/g,"")}>{business.whatsapp}</a> : <p>{d["contact.pending"]}</p>}</article>
-    <article className="value-card"><ArrowUpRight size={26}/><h3>{d["contact.email"]}</h3>{business.email ? <a href={"mailto:"+business.email}>{business.email}</a> : <p>{d["contact.pending"]}</p>}</article>
-    <article className="value-card"><MapPin size={26}/><h3>{d["contact.hours"]}</h3><p>{business.hours || d["contact.pending"]}</p></article>
-  </div><div className="section-action"><Action lang={lang} route="book-assistance">{d["page.book-assistance"]}</Action></div></section>;
+  return <section className="wrap contact-page">
+    <p className="contact-intro">{contactCopy[lang].intro}</p>
+    <ContactOptions lang={lang}/>
+    <p className="contact-email">{contactCopy[lang].emailLabel} <a href={business.emailUrl}>{business.email}</a></p>
+  </section>;
 }
 function Content({ lang, route }: Props) {
   const d = dictionary[lang];
@@ -139,7 +140,7 @@ function Content({ lang, route }: Props) {
     {route === "service-areas" && <><Area lang={lang}/><CTA lang={lang}/></>}
     {route === "faq" && <FAQ lang={lang}/>}
     {route === "contact" && <><Contact lang={lang}/><Area lang={lang}/></>}
-    {route === "book-assistance" && <BookingForm lang={lang}/>}
+    {route === "book-assistance" && <><section className="wrap booking-contact"><h2>{contactCopy[lang].options}</h2><ContactOptions lang={lang} compact/></section>{business.fieldMap ? <BookingForm lang={lang}/> : <p className="wrap notice">{contactCopy[lang].bookingNote}</p>}</>}
     {route === "about" && <><section className="wrap prose section"><h2>{d["about.approach"]}</h2><p>{d["about.story"]}</p><p>{d["about.approachd"]}</p></section>
       <div className="wrap values-grid">{["mission","vision"].map(k => <article className="value-card sage" key={k}><h3>{d["about."+k]}</h3><p>{d["about."+k+"d"]}</p></article>)}</div><Values lang={lang}/><CTA lang={lang}/></>}
     {["privacy-policy","terms-and-conditions","cancellation-policy"].includes(route) && <section className="wrap prose section"><p className="notice">{d["legal.notice"]}</p><p>{d[route==="privacy-policy"?"legal.privacy":route==="terms-and-conditions"?"legal.terms":"legal.cancel"]}</p></section>}

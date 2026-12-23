@@ -5,14 +5,15 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { dictionary } from "@/i18n";
 import { href, languages, type Language, type Route } from "@/lib/routes";
+import { business } from "@/lib/config";
 
 export function Brand({ lang }: { lang: Language }) {
-  return <Link className="brand" href={href(lang)} aria-label="we4u">
+  return <Link className="brand" href={href(lang)} aria-label={business.name}>
     <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true" fill="none">
       <rect x="3" y="9" width="25" height="25" rx="12.5" stroke="currentColor" strokeWidth="3.4"/>
       <rect x="16" y="9" width="25" height="25" rx="12.5" stroke="currentColor" strokeWidth="3.4"/>
       <circle cx="35" cy="8" r="4" fill="var(--accent)"/>
-    </svg><span>we4u<span className="brand-dot">.</span></span>
+    </svg><span>{business.name}<span className="brand-dot">.</span></span>
   </Link>;
 }
 export function Navigation({ lang, route }: { lang: Language; route: Route }) {

@@ -13,19 +13,23 @@ test("language and mobile navigation", async ({ page }) => {
   await page.getByRole("button",{name:"हिन्दी"}).click();
   await expect(page).toHaveURL(/\/hi$/);
   await page.getByRole("button",{name:"मेन्यू"}).click();
-  await page.getByRole("link",{name:"सेवाएँ",exact:true}).click();
+  await page.locator("#mobile-nav").getByRole("link",{name:"सेवाएँ",exact:true}).click();
   await expect(page).toHaveURL(/\/hi\/services$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/hi$/);
 });
 test("booking validation and FAQ", async ({ page }) => {
   await page.goto("/en/book-assistance");
-  await page.getByRole("button",{name:"Continue to Google Forms"}).click();
-  await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.locator("#field-requester")).toBeFocused();
+  if (process.env.NEXT_PUBLIC_FORM_FIELDS) {
+    await page.getByRole("button",{name:"Continue to Google Forms"}).click();
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.locator("#field-requester")).toBeFocused();
+  } else {
+    await expect(page.locator(".contact-quick a").last()).toHaveAttribute("href", /docs\.google\.com\/forms/);
+  }
   await page.goto("/en/faq");
-  await page.getByText("What is we4u?",{exact:true}).click();
-  await expect(page.getByText("we4u connects seniors", {exact:false})).toBeVisible();
+  await page.getByText("What is We4U?",{exact:true}).click();
+  await expect(page.getByText("We4U connects seniors", {exact:false})).toBeVisible();
 });
 test("responsive widths and missing page", async ({ page }) => {
   for (const width of [320,360,375,390,414,768,1024,1280,1440,1920]) {
